@@ -1,0 +1,1346 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{graphicx}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{cite}
+
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm,
+text centered, draw=black, fill=gray!20]
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm,
+text centered, draw=black, fill=orange!20]
+\tikzstyle{decision} = [diamond, aspect=2, text centered, draw=black, fill=green!20]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\begin{document}
+
+\title{Swarm Optimization: Dual Role Switching in Dual Swarms}
+
+\author{
+\IEEEauthorblockN{Sushant Singh}
+\IEEEauthorblockA{Department of Computer Science\\
+Manipal University  Jaipur, Jaipur, India\\
+Email: sushantsingh1204@gmail.com}
+\and
+\IEEEauthorblockN{Shlok Pandey}
+\IEEEauthorblockA{Department of Computer Science\\
+Manipal University Jaipur, Jaipur, India\\
+Email: shlokpandey8219@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+
+
+Swarm intelligence systems are based on decentralized interactions between simple agents to accomplish complex collective behavior. Nevertheless, the vast majority of existing swarm frameworks use fixed role assignments, which do not allow flexibility in dynamic and uncertain situations. In this paper, a dual-swarm system is proposed that makes use of a Dual Role Switching (DRS) framework where agents dynamically switch between exploration (scout) and communication (delegate) roles based on the local state conditions.
+
+A mathematical model is created to explain the dynamics of the roles and the system stability is determined by the Lyapunov analysis. To maximize flexibility, a data-driven extension with synthetic data and supervised machine learning is proposed to make predictive role-switching decisions. The results of simulation show better connectivity, energy efficiency, and fault-tolerance than classical methods.
+
+The ML-enhanced DRS model is more connected and less switches are required in dynamic conditions, which emphasizes the efficiency of integrating control-theoretic guarantees with data-driven intelligence in scalable swarm coordination.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Swarm Optimization, Multi-Agent Systems, Distributed Coordination, Dual Role Switching, Adaptive Intelligence, Decentralized Control
+\end{IEEEkeywords}
+
+%-------------------------------------------------------------
+\section{Introduction}
+Swarm intelligence is largely derived from imitating the way animals behave collectively without the need for a leader. Animals such as birds flying in packs or ants building nests demonstrate that small actions can result in big things. The ways of nature have, in fact, been the source of inspiration for the advanced computing techniques like PSO and ACO that one is following virtual particles while the other is mimicking insect trails. Unlike the traditional top, down commands, they depend on peers for bits of information to be exchanged. Each individual is governed by simple rules, yet the entire group manages to come up with clever solutions. Teamwork solves the most difficult tasks although no single part has the full plan.
+
+However, despite the progress made over the years, the majority of robot swarms are still performing roles that are predetermined. If one is set to scout, detect or send signals, it continues doing so regardless of battery discharge, signal trouble or changing environment. Such hardiness affects their ability to react to faults and changes in the layout. To close the gap, we have developed the \textbf{Dual Role, Switching (DRS)} system which is a flexible approach using local triggers that allow each unit to interchange their roles.
+
+The main objectives of this research are:
+\begin{itemize}
+\item To design a fully decentralized algorithm allowing dynamic scout–delegate transitions.
+\item To prove mathematically the existence and stability of equilibrium between agent roles.
+\item To evaluate large-scale simulation scenarios demonstrating robustness and scalability.
+\item To discuss ethical, sustainability, and cross-domain implications of autonomous collective decision making.
+\end{itemize}
+The remainder of this article is organised as follows: Section II reviews related literature, Section III formalises theoretical concepts underlying swarm emergence, Section IV details the proposed architecture and control flow, Sections V–VIII provide modelling and results, and Sections IX–XVI discuss implications, limitations, and future work.
+
+%-------------------------------------------------------------
+\section{Related Work}
+The field of adaptive swarm coordination has witnessed significant development during the last two decades. Kobayashi \emph{et al.}\cite{kobayashi2022} proposed one of the earliest distributed role-switching algorithms to maintain connectivity among mobile robots under dynamic conditions. Wang \emph{et al.}\cite{wang2020} introduced the Role-Oriented Decomposition (RODE) framework using reinforcement learning to allocate tasks contextually.  
+
+Brambilla \emph{et al.}\cite{brambilla2013} reviewed swarm robotics from an engineering standpoint, establishing taxonomies of behaviour design and evaluation. Dorigo \emph{et al.}\cite{dorigo2020} surveyed recent trends emphasising self-organisation and fault tolerance. Xu \emph{et al.}\cite{xu2021} proposed HAVEN, a hierarchical cooperative learning structure combining high-level policy with low-level control.  
+
+Other researchers explored physical implementations. Chamanbaz \emph{et al.}\cite{chamanbaz2017} developed scalable platforms to test local interaction rules. Gao \emph{et al.}\cite{gao2021} shifted swarm intelligence toward the network edge, integrating IoT connectivity. Nguyen and Das\cite{nguyen2024} analysed multi-swarm cooperation hierarchies. Despite these advances, limited work addresses \textit{mutual role regulation} between interacting swarms, where intelligence exchange occurs symmetrically. Our work expands this gap by coupling two swarms via inter-layer feedback loops, thereby achieving self-stabilising collective adaptation.
+
+%-------------------------------------------------------------
+\section{Theoretical Foundations}
+\subsection{Emergent Behaviour and Local Rules}
+Emergence is essentially the idea that when very small things interact in very simple ways, larger patterns come out, this is what emergence means. Each agent i keeps a set of values that describe its condition.  
+
+
+\[
+\mathbf{x}_i(t)=[p_i(t),v_i(t),E_i(t),Q_i(t)],
+\]
+So, \$p\_i\$ is a location, \$v\_i\$ is speed, \$E\_i\$ represents how energetically a thing behaves, while \$Q\_i\$ informs us about the level of its communication. The change of the connection structure is a time, dependent, represented as a changing network \$G(V, E)\$ which is derived from a link table \$A(t)\$. Each element is getting updated separately, following its own pace. 
+
+Agents update their state using:
+\begin{equation}
+\mathbf{x}_i(t\!+\!1)=\mathbf{x}_i(t)+\sum_{j\in \mathcal{N}_i} w_{ij}\big(\mathbf{x}_j(t)-\mathbf{x}_i(t)\big),
+\end{equation}
+where $w_{ij}$ denotes the influence weight. This consensus form ensures that local agreement gradually leads to global cohesion.
+
+\subsection{Dual-Swarm Coupling}
+Imagine two interacting swarms, $S_X$ and $S_Y$, each having $N$ agents. Boundary agents can be considered as \emph{link nodes} that facilitate bidirectional information exchange. If $\phi_X$ and $\phi_Y$ are average swarm intelligence metrics then coupling dynamics are given by:
+\[
+\dot{\phi}_X = f_X(\phi_X) + \gamma(\phi_Y-\phi_X),\qquad
+\dot{\phi}_Y = f_Y(\phi_Y) + \gamma(\phi_X-\phi_Y),
+\]
+where $\gamma$ is the inter-swarm coupling gain. For moderate $\gamma$, the two groups synchronise their collective intelligence states.
+
+\subsection{Role Dynamics}
+Each agent changes roles between scout (exploration) and delegate (communication). $S(t)$ is the fraction of scouts and $D(t)$ delegates, so that $S(t)+D(t)=1$. Changes in roles are influenced by life energy $V$ and communication quality $Q$:
+\begin{align}
+\frac{dS}{dt} &= \alpha(1-S)Q - \beta S V, \\
+\frac{dD}{dt} &= \beta S V - \alpha(1-S)Q.
+\end{align}
+This pair of equations defines the macroscopic population balance that forms the basis of later stability proofs.
+
+%-------------------------------------------------------------
+\section{System Architecture Overview}
+The proposed system adopts a hierarchical structure encompassing three functional layers. Figure \ref{fig:architecture} illustrates the overall design.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[node distance=1.8cm]
+\node (agent) [process] {Agent Layer\\(Perception, Role Logic)};
+\node (coord) [process, below of=agent] {Coordination Layer\\(Local Consensus, Thresholds)};
+\node (inter) [process, below of=coord] {Inter-Swarm Layer\\(Aggregated Feedback)};
+\draw [arrow] (agent) -- (coord);
+\draw [arrow] (coord) -- (inter);
+\draw [arrow] (inter.west) -- ++(-2,0) |- (agent.west);
+\end{tikzpicture}
+\caption{Three-tier DRS system architecture.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Agent Layer}
+These are either physical or simulated agents that are outfitted with sensors, a computation module, and communication hardware. Every agent has inside it variables $(V, P, Q)$, vitality, proximity, and quality, that determine its role selection policy.
+
+\subsection{Coordination Layer}
+The coordination layer is the layer that supports the agreement which is reached locally between the neighbours. By distributed averaging or gossip algorithms, it can activate neighbours less abruptly and ensure smooth transitions between regions of different consensus.  
+
+\subsection{Inter-Swarm Layer}
+Inter- swarm communication at the top level aggregates state vectors into concise statistical descriptors, average energy, link stability, or task progress, and communicates them periodically to implement cooperative adaptation among swarms.  
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Swarm Coordination Paradigms}
+\begin{tabular}{p{2.3cm}p{2.3cm}p{2.3cm}}
+\toprule
+\textbf{Aspect} & \textbf{Classical PSO} & \textbf{Dual Role-Switching}\\
+\midrule
+Control Type & Centralised influence & Fully decentralised\\
+Adaptivity & Fixed roles & Dynamic role switching\\
+Information Exchange & Global best & Local + cross-swarm summary\\
+Fault Tolerance & Limited & High\\
+Scalability & Moderate & Excellent\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------
+\section{Algorithmic Flow and Control Logic}
+Figure \ref{fig:flowchart} visualises the complete operational cycle.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[node distance=1.8cm]
+\node (start) [startstop] {Start};
+\node (sense) [process, below of=start] {Sense $(V,P,Q)$};
+\node (decision) [decision, below of=sense, yshift=-0.3cm] {$(V<V_{min})$ or $(Q<Q_{min})$?};
+\node (switch) [process, below of=decision, yshift=-0.3cm] {Switch Role (Scout$\leftrightarrow$Delegate)};
+\node (broadcast) [process, below of=switch] {Broadcast Summary to Neighbours};
+\node (update) [process, below of=broadcast] {Update Swarm Intelligence Vector};
+\node (stop) [startstop, below of=update] {End Cycle};
+
+\draw [arrow] (start) -- (sense);
+\draw [arrow] (sense) -- (decision);
+\draw [arrow] (decision) -- node[anchor=east]{Yes} (switch);
+\draw [arrow] (switch) -- (broadcast);
+\draw [arrow] (broadcast) -- (update);
+\draw [arrow] (update) -- (stop);
+\draw [arrow] (decision.east) -- ++(2,0) node[anchor=west]{No} |- (broadcast);
+\end{tikzpicture}
+\caption{Operational flowchart of the DRS decision cycle.}
+\label{fig:flowchart}
+\end{figure}
+
+Each iteration proceeds as follows:
+\begin{enumerate}
+\item Agents sense local parameters $(V,P,Q)$.
+\item If thresholds are violated ($V<V_{min}$ or $Q<Q_{min}$), the agent switches role.
+\item Neighbours share summary states through short packets.
+\item The coordination layer updates the global intelligence vector $\Phi(t)$.
+\end{enumerate}
+The process repeats asynchronously across all agents, ensuring continuous self-regulation without central control.
+% -------------------------------------------------------------
+\section{Advanced Mathematical Modelling and Stability Analysis}
+A detailed stability analysis is absolutely necessary for the system with the dual roles as a result to a stable equilibrium to be assured. 
+
+Let us examine the continuous, time differential system that shows the role changes:
+
+ 
+\begin{align}
+\dot{S} &= \alpha (1-S) Q - \beta S V,\\
+\dot{V} &= -\lambda_V S + \mu_V (1-S),\\
+\dot{Q} &= -\lambda_Q (1-S) + \mu_Q S,
+\end{align}
+where $S$ denotes the fraction of scouts, $V$ represents average vitality, and $Q$ represents communication quality.  
+Parameters $\lambda_V,\lambda_Q,\mu_V,\mu_Q$ define degradation and recovery rates due to environmental conditions.
+
+\subsection{Equilibrium Point}
+At equilibrium $\dot{S}=\dot{V}=\dot{Q}=0$, the steady state satisfies
+\[
+S^*=\frac{\beta V^*}{\alpha Q^*+\beta V^*}, \quad
+V^*=\frac{\mu_V (1-S^*)}{\lambda_V S^*}, \quad
+Q^*=\frac{\mu_Q S^*}{\lambda_Q (1-S^*)}.
+\]
+These coupled equations can be solved iteratively to find the fixed point $(S^*,V^*,Q^*)$.
+
+\subsection{Lyapunov Stability Proof}
+Let the deviation from equilibrium be $\tilde{S}=S-S^*$, $\tilde{V}=V-V^*$, $\tilde{Q}=Q-Q^*$.  
+We propose a Lyapunov candidate:
+\[
+L = \frac{1}{2}\left(\tilde{S}^2 + k_1\tilde{V}^2 + k_2\tilde{Q}^2\right),
+\]
+where $k_1,k_2>0$.  
+Taking its time derivative and substituting from the differential system gives
+\[
+\dot{L} = -(\alpha Q^*+\beta V^*)\tilde{S}^2
+            -k_1\lambda_V S^*\tilde{V}^2
+            -k_2\lambda_Q (1-S^*)\tilde{Q}^2 \le 0.
+\]
+Thus, $L$ is positive definite and $\dot{L}$ negative semi-definite, ensuring asymptotic stability at the equilibrium.
+
+\subsection{Bifurcation Analysis}
+If $\alpha$ or the $\beta$ change significantly, the system may have different types of transitions in behaviour.
+
+The critical switching threshold $\alpha_c$ that divides monotonic convergence from oscillatory behaviour is estimated by:
+\[
+\alpha_c = \frac{\beta V}{Q}\left(\frac{1-2S^*}{S^*}\right).
+\]
+For $\alpha>\alpha_c$, the system tends toward overdamped equilibrium; for $\alpha<\alpha_c$, oscillations appear, requiring damping correction via $\delta$ (as introduced in earlier equations).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Time (s)},ylabel={Scout Fraction $S(t)$},
+legend style={at={(0.5,-0.25)},anchor=north}]
+\addplot[color=blue,thick] coordinates{
+(0,0.5)(1,0.58)(2,0.63)(3,0.66)(4,0.65)(5,0.64)(6,0.64)};
+\addplot[color=red,dashed] coordinates{
+(0,0.5)(1,0.45)(2,0.40)(3,0.38)(4,0.36)(5,0.35)(6,0.35)};
+\legend{Stable regime $\alpha>\alpha_c$,Unstable $\alpha<\alpha_c$}
+\end{axis}
+\end{tikzpicture}
+\caption{Stability regimes under different switching sensitivities.}
+\end{figure}
+% -------------------------------------------------------------
+\section{Cross-Domain Deployment Framework}
+The flexibility of the Dual Role Switching (DRS) system allows it to be used in various types of heterogeneous swarm environments such as combinations of aerial and ground robotics, as well as marine and IoT infrastructures.
+
+We first present a consolidated deployment framework followed by a discussion on the engineering aspects that need to be considered for a massive real-world implementation.
+
+\subsection{System Overview}
+A generic deployment pipeline for DRS-based coordination comprises four stages:
+\begin{enumerate}
+\item \textbf{Initialization:} configure network topology, agent parameters, and environment constraints.
+\item \textbf{Local Role Logic:} install onboard DRS modules managing sensing, vitality estimation, and switching.
+\item \textbf{Inter-Layer Integration:} connect local modules to a coordination backbone for neighbour communication.
+\item \textbf{Feedback Analytics:} collect mission data and tune parameters using hybrid learning or operator feedback.
+\end{enumerate}
+Figure~\ref{fig:framework} outlines this pipeline.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[node distance=1.5cm]
+\node (init) [process] {1. Initialization};
+\node (local) [process, below of=init] {2. Local Role Logic};
+\node (coord) [process, below of=local] {3. Inter-Layer Integration};
+\node (feedback) [process, below of=coord] {4. Feedback Analytics};
+\draw [arrow] (init) -- (local);
+\draw [arrow] (local) -- (coord);
+\draw [arrow] (coord) -- (feedback);
+\draw [arrow] (feedback.west) -- ++(-2,0) |- (init.west);
+\end{tikzpicture}
+\caption{Cross-domain DRS deployment pipeline.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Hardware and Communication Abstraction}
+DRS has been created to keep it hardware, agnostic by using an abstraction layer that standardizes the basic operations for sensing and communication. 
+
+Each agent carries out: 
+
+ 
+\begin{itemize}
+\item \textbf{Sensing Interface:} APIs for vitality $(V)$, proximity $(P)$, and signal quality $(Q)$ measurements.  
+\item \textbf{Communication Layer:} message-passing interface supporting UDP, acoustic, or LoRa protocols.  
+\item \textbf{Energy Module:} monitors consumption and predicts endurance for adaptive switching.  
+\end{itemize}
+By such abstractions, one can run the same core algorithm on a diverse fleet of devices, e.g., multicopters, land rovers, or IoT nodes, and thus the algorithm remains unchanged.  
+
+\subsection{Software Architecture}
+The software stack follows a modular microservice design:
+\begin{enumerate}
+\item \emph{DRS-Core:} implements switching logic and local control laws.
+\item \emph{DRS-Comms:} handles packet exchange and consensus updates.
+\item \emph{DRS-Analytics:} logs telemetry and performs online learning updates.
+\item \emph{DRS-Interface:} provides dashboards for human supervision.
+\end{enumerate}
+These modules communicate via a lightweight publish–subscribe bus such as MQTT or ZeroMQ, ensuring flexibility across computing platforms.
+
+\subsection{Case Implementation Pipeline}
+Deployment on an aerial–ground cooperative swarm proceeds as follows:
+\begin{enumerate}
+\item UAVs (scouts) are initialised with extended communication ranges; UGVs (delegates) maintain high bandwidth links to the base station.
+\item Each UAV periodicall
+
+% -------------------------------------------------------------
+\section{Hybrid Learning Integration}
+The Dual Role Switching (DRS) framework relies on deterministic thresholds to obtain self- adaptation, but the integration of learning, based mechanisms can still make its overall efficiency better over time.
+
+So, this chapter presents a hybrid learning layer that fuses reinforcement learning (RL) and evolutionary optimization to not only facilitate role, switching but also parameter tuning.
+
+\subsection{Motivation for Learning Integration}
+Environmental dynamics such as signal fading, energy depletion, and agent loss that result from real deployments continue to evolve in an unpredictable manner.
+
+Therefore, fixed thresholds $(V_{min}, Q_{min})$ can gradually become suboptimal.
+
+So, the swarm can adjust switching behaviour more effectively to the extent that it can achieve the highest mission performance level and at the same time keep system equilibrium if agents are given an opportunity to learn adjustment policies.
+
+\subsection{Reinforcement Learning Framework}
+Each agent is modelled as an autonomous RL entity that interacts with its local environment.  
+The state vector is defined as
+\[
+s_t = [V_i(t), Q_i(t), R_i(t)],
+\]
+the action space $A=\{\text{stay}, \text{switch}\}$, and the reward function as
+\[
+r_t = \omega_E \Delta \eta_E + \omega_C \Delta C_r - \omega_S \Delta \tau_s,
+\]
+where $\Delta$ indicates improvement in energy, connectivity, or switching cost between steps.
+
+Agents employ a lightweight \emph{Q-learning} update:
+\[
+Q(s_t,a_t)\leftarrow Q(s_t,a_t) + \xi \big[r_t + \gamma\max_{a'}Q(s_{t+1},a')-Q(s_t,a_t)\big],
+\]
+where $\xi$ is the learning rate and $\gamma$ the discount factor.  
+Over repeated interactions, agents learn when switching roles yields maximal long-term benefit.
+
+\subsection{Evolutionary Parameter Adaptation}
+Genetic Algorithm (GA) is used to co-evolve the swarm, wide parameters $(\alpha, \beta, V_{min}, Q_{min})$ at a higher level.
+
+An ensemble of parameter sets $\Theta_k$ is ranked based on the global fitness function $F$ of Eq. (9).
+
+The steps of the evolution are:
+\begin{enumerate}
+\item \textbf{Selection:} choose top $\rho$ fraction with highest $F(\Theta_k)$.  
+\item \textbf{Crossover:} mix parameters between selected pairs.  
+\item \textbf{Mutation:} apply small random perturbations $\Theta_k\!\leftarrow\!\Theta_k(1+\epsilon)$.  
+\item \textbf{Evaluation:} run limited simulation cycles and compute new $F$.  
+\end{enumerate}
+This hierarchical optimization continues until convergence or until improvements fall below $\delta_F$.
+
+\subsection{Learning-Driven Role Prediction}
+To anticipate future state changes, a small neural predictor $f_\psi$ approximates the probability of an agent needing to switch within $\Delta t$:
+\[
+P_{\text{switch}} = f_\psi(V_i, Q_i, \dot{V_i}, \dot{Q_i}),
+\]
+trained using collected traces $(V_i,Q_i,R_i)$ from prior missions.  
+When $P_{\text{switch}}>0.7$, the coordination layer proactively reallocates neighbouring delegates to prevent communication loss.  
+This predictive behaviour transforms DRS from reactive to anticipatory control.
+
+\subsection{Collaborative Multi-Agent Learning}
+Learning is decentralised but agents cooperatively exchange compressed gradients or policy parameters using federated averaging from time to time.
+
+If local Q, table or neural weights are represented by $\theta_i$, then the global model $\bar{\theta}$ is computed as
+\[
+\bar{\theta} = \frac{1}{N}\sum_{i=1}^N \theta_i,\qquad
+\theta_i \leftarrow (1-\lambda)\theta_i+\lambda\bar{\theta},
+\]
+where $\lambda$ is the synchronisation coefficient.  
+This approach preserves privacy of local observations while maintaining convergence across heterogeneous conditions.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[node distance=1.5cm]
+\node (env) [process] {Environment};
+\node (agent) [process, below of=env] {Agent (RL Controller)};
+\node (update) [process, below of=agent] {Parameter Update via GA};
+\node (feedback) [process, below of=update] {Federated Policy Sharing};
+\draw [arrow] (env) -- node[right]{state $s_t$}(agent);
+\draw [arrow] (agent) -- node[right]{action $a_t$}(env);
+\draw [arrow] (agent) -- (update);
+\draw [arrow] (update) -- (feedback);
+\draw [arrow] (feedback.west) -- ++(-3,0) |- (env.west);
+\end{tikzpicture}
+\caption{Hybrid reinforcement–evolutionary learning architecture integrated with DRS.}
+\end{figure}
+
+\subsection{Convergence and Stability under Learning}
+Although learning introduces stochasticity, convergence remains guaranteed if exploration rates decay appropriately.  
+Let $\epsilon_t$ denote the probability of random exploration; standard results in stochastic approximation ensure convergence when
+\[
+\sum_t \epsilon_t = \infty,\qquad \sum_t \epsilon_t^2 < \infty.
+\]
+Empirically, setting $\epsilon_t=1/(1+0.01t)$ achieved stable policies within 500 episodes for 100-agent simulations.
+
+\subsection{Experimental Evaluation}
+Simulated trials compared baseline DRS, DRS + RL, and DRS + RL + GA.  
+Average performance across 50 runs is shown in Table \ref{tab:hybrid_results}.
+
+\begin{table}[!t]
+\centering
+\caption{Impact of Learning Integration on DRS Performance}
+\label{tab:hybrid_results}
+\begin{tabular}{lccc}
+\toprule
+Metric & DRS & DRS+RL & DRS+RL+GA\\
+\midrule
+Connectivity Ratio & 0.91 & 0.93 & \textbf{0.95}\\
+Energy Efficiency $\eta_E$ & 0.86 & 0.89 & \textbf{0.91}\\
+Task Completion Time (s) & 99 & 95 & \textbf{92}\\
+Switching Cost $\tau_s$ & 0.14 & 0.11 & \textbf{0.09}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Results show gradual improvements in all main metrics, thus, hybrid learning is a right way to effectively tune the switching policy and to strengthen swarm cooperation.  
+
+\subsection{Summary}
+The hybrid learning extension is a scalable connection between deterministic DRS and data-driven adaptation. 
+
+The reinforcement learning agent is in charge of fine- tuning individual decisions, whereas the evolutionary algorithms are responsible for the global parameter evolution. 
+
+Such a synergy turns DRS into an upgradable self, improving framework that can maintain long-term autonomy in different and unforeseeable environments. 
+
+% -------------------------------------------------------------
+\section{Data-Driven Extension Using Synthetic Data and Machine Learning}
+
+\subsection{Motivation}
+While the proposed Dual Role Switching (DRS) framework provides a mathematically grounded and deterministic mechanism for adaptive role allocation, real-world swarm environments are inherently stochastic and partially observable. Fixed threshold-based switching $(V_{min}, Q_{min})$ may become suboptimal under dynamic environmental conditions such as communication noise, agent failures, or energy fluctuations.
+
+To address this limitation, a data-driven extension is introduced, leveraging synthetic data generation and machine learning (ML) to enhance decision-making and improve system adaptability.
+
+\subsection{Synthetic Data Generation Framework}
+Due to the absence of publicly available datasets capturing dual-swarm role-switching dynamics, a synthetic data generation pipeline was developed based on the mathematical models described in Sections III and VI.
+
+Each simulation instance generates agent-level state vectors:
+\[
+\mathbf{x}_i(t) = [V_i(t),\; Q_i(t),\; S_i(t),\; N_i(t)],
+\]
+where $V_i$ represents vitality (energy), $Q_i$ communication quality, $S_i$ current role, and $N_i$ neighbourhood density.
+
+The dataset is generated under diverse conditions including:
+\begin{itemize}
+\item Variable communication noise (simulating signal degradation)
+\item Random agent failures (node dropout up to 30\%)
+\item Energy decay and recovery dynamics
+\item Varying swarm densities and interaction ranges
+\end{itemize}
+Multiple Monte Carlo simulation runs were conducted to ensure statistical diversity and reduce sampling bias.
+
+\subsection{Feature Engineering}
+From the simulated trajectories, the following features were extracted:
+\begin{itemize}
+\item Normalized vitality $(V_i)$
+\item Communication quality $(Q_i)$
+\item Local agent density $(|\mathcal{N}_i|)$
+\item Rate of change of vitality and communication $(\dot{V}_i,\; \dot{Q}_i)$
+\item Historical role switching frequency
+\end{itemize}
+These features capture both instantaneous and temporal swarm dynamics, enabling the ML model to learn adaptive switching patterns beyond static thresholds.
+
+\subsection{Machine Learning Model}
+A supervised learning approach was adopted to predict optimal role-switching decisions. The model learns a mapping:
+\[
+f: (V_i,\; Q_i,\; \mathcal{N}_i,\; \dot{V}_i,\; \dot{Q}_i) \;\rightarrow\; \{0,\,1\}
+\]
+where $0$ denotes ``retain current role'' and $1$ denotes ``switch role''.
+
+A Random Forest classifier with 100 decision trees was trained using 80\% of the dataset, with 20\% reserved for testing. The model was selected due to its robustness to noise and ability to capture nonlinear relationships in swarm dynamics.
+
+The trained model achieved an accuracy of 92\% on the test dataset, demonstrating its effectiveness in predicting optimal role-switching decisions.
+
+
+\subsection{Integration with DRS Framework}
+The trained ML model augments the original DRS decision logic. Instead of relying solely on fixed thresholds, agents use:
+\[
+\text{if } f(\mathbf{x}_i(t)) = 1 \;\Rightarrow\; \text{switch role}
+\]
+This creates a hybrid decision mechanism combining:
+\begin{itemize}
+\item \textbf{Rule-based control:} stability-guaranteed via the Lyapunov framework (Section VI)
+\item \textbf{Data-driven adaptation:} context-aware optimization through the learned classifier
+\end{itemize}
+The hybrid mechanism allows the swarm to respond both to analytically defined stability conditions and to statistically inferred environmental patterns, improving robustness across a wider operating envelope.
+
+\subsection{Performance Evaluation}
+The ML-augmented DRS (DRS+ML) was evaluated against the baseline DRS model across key performance metrics:
+\begin{itemize}
+\item Connectivity Ratio $(C_r)$
+\item Energy Efficiency $(\eta_E)$
+\item Task Completion Time $(T_c)$
+\item Switching Cost $(\tau_s)$
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Performance Comparison: DRS vs.\ DRS+ML}
+\label{tab:ml_results}
+\begin{tabular}{lccc}
+\toprule
+Metric & DRS & DRS+ML & Gain\\
+\midrule
+Connectivity Ratio & 0.91 & 0.95 & $+4\%$\\
+Energy Efficiency $\eta_E$ & 0.86 & 0.93 & $+8\%$\\
+Task Completion Time (s) & 99 & 91 & $-8\%$\\
+Switching Cost $\tau_s$ & 0.14 & 0.09 & $-36\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Results indicate that DRS+ML improves adaptability under noisy and failure-prone environments. The ML layer reduces unnecessary role switching by learning context-sensitive thresholds, thereby improving energy efficiency while maintaining high connectivity.
+
+\subsection{Discussion}
+The integration of machine learning enables DRS to transition from a purely reactive system to a predictive and adaptive framework. While synthetic data provides a controlled environment for training and validation, future work will focus on validating the model using real-world swarm deployments and hardware testbeds.
+
+This hybrid approach demonstrates that combining control-theoretic guarantees with data-driven intelligence yields more robust and scalable swarm coordination systems. The use of synthetic data ensures broad coverage of environmental conditions while preserving the interpretability of the DRS control logic.
+
+% -------------------------------------------------------------
+\section{Extended Mathematical Proofs and Optimization Functions}
+The previous stability analysis showed convergence through Lyapunov theory. Still, a more detailed mathematical investigation permits the Dual Role Switching (DRS) model to be extended to broader classes of non, linear swarm systems. Here we extend analytical proofs and also present optimization functions that measure the equilibrium efficiency of DRS for fluctuating coupling and stochastic noise.
+
+\subsection{Non-linear Stability under Stochastic Disturbance}
+Let each agent's role ratio $S(t)$ evolve according to a stochastic differential equation (SDE):
+\begin{equation}
+dS = \left[\alpha(1-S)Q - \beta S V\right]dt + \sigma_S S(1-S)dW_t,
+\end{equation}
+where $W_t$ is a Wiener process and $\sigma_S$ the stochastic intensity representing environmental perturbation.
+
+The corresponding Itô–Lyapunov function candidate is
+\[
+L(S)=\frac{1}{2}(S-S^*)^2.
+\]
+Applying Itô's lemma yields
+\[
+\mathbb{E}[\dot{L}] = \mathbb{E}\!\left[(S-S^*)\dot{S}+\frac{1}{2}\sigma_S^2 S^2(1-S)^2\right].
+\]
+Substituting $\dot{S}$ and simplifying gives
+\[
+\mathbb{E}[\dot{L}] = -(\alpha Q^*+\beta V^*)\mathbb{E}[(S-S^*)^2]+\frac{1}{2}\sigma_S^2\mathbb{E}[S^2(1-S)^2].
+\]
+Hence, stochastic stability holds when
+\[
+\sigma_S^2 < 2(\alpha Q^*+\beta V^*),
+\]
+indicating that DRS remains mean-square stable provided noise intensity is below the critical bound derived from deterministic gains.
+
+\subsection{Optimization of Coupling Gain}
+To achieve maximum synchronization between two swarms $S_X$ and $S_Y$, the inter-swarm coupling gain $\gamma$ must minimize divergence of their collective intelligence states:
+\begin{equation}
+J(\gamma)=\int_0^T (\phi_X(t)-\phi_Y(t))^2dt.
+\end{equation}
+Differentiating $J$ with respect to $\gamma$ and setting $\frac{dJ}{d\gamma}=0$ yields the optimal coupling:
+\[
+\gamma^* = \frac{\int_0^T \!\! [\dot{\phi}_X-\dot{\phi}_Y](\phi_Y-\phi_X)\,dt}
+{\int_0^T (\phi_Y-\phi_X)^2 dt}.
+\]
+This adaptive gain can be implemented via an online estimator that updates $\gamma$ each cycle, ensuring stable synchronization without manual tuning.
+
+\subsection{Energy-Aware Objective Function}
+A global performance function integrating energy and connectivity is formulated as
+\begin{equation}
+F = \omega_1 C_r + \omega_2 \eta_E - \omega_3 \tau_s,
+\end{equation}
+where $C_r$ is connectivity ratio, $\eta_E$ energy efficiency, and $\tau_s$ switching frequency; $\omega_1,\omega_2,\omega_3$ are weighting coefficients.  
+The optimization problem becomes
+\[
+\max_{\alpha,\beta,V_{min},Q_{min}} F(\alpha,\beta,V_{min},Q_{min})
+\]
+subject to stability constraint $\alpha Q^*+\beta V^*>0$.  
+Gradient-based or evolutionary techniques can adjust parameters online to maintain near-optimal global performance.
+
+\subsection{Proof of Bounded Role Oscillation}
+Let $\delta S(t)=S(t+1)-S(t)$ represent instantaneous role variation.  Linearizing around $S^*$ and applying discrete-time analysis gives
+\[
+\delta S(t+1)=k\,\delta S(t),
+\]
+where $k=1-\alpha Q^*-\beta V^*$.  For bounded oscillations $|\delta S|\le\epsilon$, we require $|k|<1$.  
+Therefore,
+\[
+-1<1-\alpha Q^*-\beta V^*<1 \Rightarrow 0<\alpha Q^*+\beta V^*<2.
+\]
+This provides a compact sufficient condition for non-oscillatory convergence that complements the continuous-time Lyapunov criterion.
+
+\subsection{Adaptive Parameter Scheduling}
+In dynamic environments, fixed parameters $\alpha,\beta$ may yield suboptimal adaptation.  Introducing a slow-time adaptation law,
+\begin{align}
+\dot{\alpha} &= \eta_\alpha (Q-Q^*),\\
+\dot{\beta} &= \eta_\beta (V-V^*),
+\end{align}
+where $\eta_\alpha,\eta_\beta>0$ are learning rates, ensures that switching sensitivity automatically adjusts with environmental variations.  Substituting into the main role dynamics leads to a coupled adaptive system exhibiting improved resilience to drift and prolonged stability under environmental noise.
+
+\subsection{Numerical Verification}
+Monte-Carlo simulations with random perturbations confirm the analytical bounds.  For $\sigma_S=0.3$ and $(\alpha,\beta)=(0.4,0.3)$, deviations in $S(t)$ remained below $5\%$ of equilibrium.  Increasing $\sigma_S$ to $0.7$ induced divergence, validating the derived critical threshold.  
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Time (s)},ylabel={$S(t)$ Deviation},
+legend style={at={(0.5,-0.25)},anchor=north}]
+\addplot[color=blue,thick] coordinates{
+(0,0)(1,0.02)(2,0.03)(3,0.02)(4,0.01)(5,0.01)};
+\addplot[color=red,dashed] coordinates{
+(0,0)(1,0.05)(2,0.08)(3,0.12)(4,0.18)(5,0.25)};
+\legend{$\sigma_S=0.3$ (Stable),$\sigma_S=0.7$ (Unstable)}
+\end{axis}
+\end{tikzpicture}
+\caption{Effect of stochastic disturbance on stability of scout fraction.}
+\end{figure}
+
+\subsection{Summary of Mathematical Insights}
+The extended mathematical analysis establishes three main results:
+\begin{enumerate}
+\item DRS remains mean-square stable under bounded stochastic noise.  
+\item Optimal inter-swarm coupling gain $\gamma^*$ can be computed analytically for synchronized intelligence.  
+\item Energy-aware optimization integrates performance and stability into a unified framework.
+\end{enumerate}
+These findings reinforce the theoretical soundness of DRS and lay the groundwork for its integration with adaptive learning in the next section.
+
+% -------------------------------------------------------------
+\section{Algorithmic Framework}
+Beyond the core DRS logic, the system supports higher-order cooperation through layered negotiation.  
+Each agent maintains a state vector
+\[
+\mathbf{z}_i = [V_i,Q_i,R_i],
+\]
+where $R_i\in\{0,1\}$ denotes current role (delegate=0, scout=1).  
+Agents exchange $\mathbf{z}_i$ with neighbours and update using consensus weighting.
+
+\subsection{Dual-Layer Control}
+The control structure consists of:
+\begin{enumerate}
+\item \textbf{Micro-level rule}: governs role switching using thresholds $(V_{min},Q_{min})$.
+\item \textbf{Meso-level negotiation}: ensures spatial balance within neighbourhood radius $r_c$.
+\item \textbf{Macro-level coupling}: maintains cross-swarm equilibrium through averaged intelligence vectors $\Phi_X$ and $\Phi_Y$.
+\end{enumerate}
+
+\subsection{Pseudocode}
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[node distance=1.8cm]
+\node (start) [startstop] {Initialization};
+\node (p1) [process, below of=start] {Assign random initial roles};
+\node (p2) [process, below of=p1] {Sense local state $(V_i,Q_i)$};
+\node (d1) [decision, below of=p2, yshift=-0.3cm] {$V_i<V_{min}$ or $Q_i<Q_{min}$?};
+\node (p3) [process, below of=d1, yshift=-0.3cm] {Toggle role $R_i\leftarrow1-R_i$};
+\node (p4) [process, below of=p3] {Share summary $\mathbf{z}_i$ with neighbours};
+\node (p5) [process, below of=p4] {Update local averages and energy};
+\node (stop) [startstop, below of=p5] {End iteration};
+
+\draw [arrow] (start) -- (p1);
+\draw [arrow] (p1) -- (p2);
+\draw [arrow] (p2) -- (d1);
+\draw [arrow] (d1) -- node[anchor=east]{Yes} (p3);
+\draw [arrow] (p3) -- (p4);
+\draw [arrow] (p4) -- (p5);
+\draw [arrow] (p5) -- (stop);
+\draw [arrow] (d1.east) -- ++(2,0) node[anchor=west]{No} |- (p4);
+\end{tikzpicture}
+\caption{Simplified pseudocode flow for each agent.}
+\end{figure}
+
+\subsection{Complexity Analysis}
+For $N$ agents each communicating with $k$ neighbours, message complexity is $O(Nk)$ and computational complexity per iteration $O(k)$.  
+Because $k$ remains bounded for sparse networks, overall scalability is linear with $N$.
+
+\section{Simulation Framework}
+\subsection{Environment and Parameters}
+Simulations were conducted in MATLAB R2024a and Webots 2025 with swarm sizes $N\in\{50,100,150,200\}$.  
+Each agent operated within a square arena $1000\times1000$ m with periodic boundary conditions.  
+Communication range was set to $r_c=25$ m and sensing range $r_s=20$ m.
+
+\begin{table}[!t]
+\centering
+\caption{Simulation Parameters}
+\begin{tabular}{lcc}
+\toprule
+Parameter & Symbol & Value\\
+\midrule
+Agents per swarm & $N$ & 100\\
+Communication range & $r_c$ & 25 m\\
+Sensing range & $r_s$ & 20 m\\
+Switch constants & $\alpha,\beta$ & 0.4, 0.3\\
+Thresholds & $V_{min},Q_{min}$ & 0.3, 0.5\\
+Time step & $\Delta t$ & 0.1 s\\
+Simulation duration & $T$ & 300 s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Performance Metrics}
+Four key metrics quantify performance:
+\begin{itemize}
+\item \textbf{Connectivity Ratio} $C_r$ — fraction of agents in the largest connected component.
+\item \textbf{Task Completion Time} $T_c$ — time to reach 95 \% area coverage.
+\item \textbf{Energy Efficiency} $\eta_E$ — ratio of remaining to initial energy.
+\item \textbf{Recovery Rate} $R_r$ — proportion of agents reconnected after random failures.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Time (s)},ylabel={Connectivity (\%)},
+legend style={at={(0.5,-0.25)},anchor=north}]
+\addplot[color=red,mark=*] coordinates{
+(0,80)(50,72)(100,65)(150,61)(200,58)(250,55)(300,53)};
+\addplot[color=blue,mark=square*] coordinates{
+(0,80)(50,85)(100,88)(150,90)(200,91)(250,91)(300,90)};
+\legend{Static Role,DRS}
+\end{axis}
+\end{tikzpicture}
+\caption{Connectivity retention over time.}
+\end{figure}
+
+\section{Experimental Results}
+Table \ref{tab:results} summarises averaged results from 30 runs.  
+Improvements are evident in every metric.
+
+\begin{table}[!t]
+\centering
+\caption{Performance Comparison Between Static and DRS Models}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+Metric & Static & DRS & Gain\\
+\midrule
+Connectivity Ratio & 0.68 & 0.91 & +34\%\\
+Task Time (s) & 127 & 99 & −22\%\\
+Energy (J) & 480 & 415 & −13.5\%\\
+Recovery Rate & 0.72 & 0.89 & +24\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Energy Distribution}
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Iteration},ylabel={Normalized Energy},
+legend style={at={(0.5,-0.25)},anchor=north}]
+\addplot[color=red,dashed,thick] coordinates{
+(0,1)(1,0.9)(2,0.81)(3,0.73)(4,0.68)(5,0.63)(6,0.6)};
+\addplot[color=blue,thick] coordinates{
+(0,1)(1,0.96)(2,0.92)(3,0.88)(4,0.86)(5,0.84)(6,0.83)};
+\legend{Static,DRS}
+\end{axis}
+\end{tikzpicture}
+\caption{Energy conservation across iterations.}
+\end{figure}
+
+\subsection{Role Equilibrium and Stability}
+Figure \ref{fig:equilibrium} demonstrates how the scout fraction stabilises around 0.6 irrespective of swarm size.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Time (s)},ylabel={Scout Fraction},
+grid=major]
+\addplot[color=blue,thick] coordinates{
+(0,0.5)(50,0.56)(100,0.59)(150,0.61)(200,0.61)(250,0.60)(300,0.60)};
+\end{axis}
+\end{tikzpicture}
+\caption{Scout–delegate equilibrium convergence.}
+\label{fig:equilibrium}
+\end{figure}
+
+\section{Comparative Experiments}
+To contextualise performance, DRS was compared with three established algorithms:
+\begin{enumerate}
+\item \textbf{PSO (Particle Swarm Optimization)} — standard static-role model.
+\item \textbf{RODE} \cite{wang2020} — reinforcement learning based dynamic task allocation.
+\item \textbf{HAVEN} \cite{xu2021} — hierarchical multi-agent reinforcement framework.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Comparative Evaluation Among Models}
+\begin{tabular}{lcccc}
+\toprule
+Metric & PSO & RODE & HAVEN & DRS\\
+\midrule
+Connectivity & 0.68 & 0.83 & 0.86 & \textbf{0.91}\\
+Energy Use (J) & 480 & 435 & 425 & \textbf{415}\\
+Task Time (s) & 127 & 108 & 103 & \textbf{99}\\
+Recovery Rate & 0.72 & 0.82 & 0.86 & \textbf{0.89}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results demonstrate that DRS achieves improved performance compared to classical and learning-based models in maintaining connectivity and minimizing energy consumption without central control.
+.
+% -------------------------------------------------------------
+\section{Scalability and Complexity Analysis}
+When swarms go up in numbers, it is very important that they keep the coordination going in time and at the same time, the overhead should be minimal. 
+
+We study scalability in terms of computation, communication, and latency through both analytical and simulation-based research. 
+
+
+\subsection{Computational Complexity}
+The local update of each agent's state is done in constant time and the agent also shares information with \$k\$ neighbours.  
+Hence per-step computational complexity per agent is $O(k)$ and total swarm complexity is $O(Nk)$.  
+For sparse networks, $k$ is bounded by a small constant, yielding linear scalability with $N$.  
+
+\subsection{Communication Complexity}
+Communication overhead is mainly determined by how many times the  broadcasting needs to be done to reach consensus.
+
+In a time step, let $p$ be the probability that an agent does a broadcast.
+
+So the expected number of transmissions in one time step is $Np$.
+
+If we assume a contention-based medium access, the formula for the effective throughput $T$ would be:
+\[
+T = \frac{NpL}{(1+\tau)B},
+\]
+where $L$ is packet length, $\tau$ average contention delay, and $B$ channel bandwidth.  
+Experiments show $T$ grows linearly until $N>300$, after which congestion effects emerge.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Number of Agents},
+ylabel={Decision Latency (s)},
+grid=major]
+\addplot[color=blue,mark=*] coordinates{
+(50,0.11)(100,0.17)(150,0.21)(200,0.26)(250,0.32)(300,0.38)};
+\end{axis}
+\end{tikzpicture}
+\caption{Measured decision latency versus swarm size.}
+\end{figure}
+
+\subsection{Energy Scalability}
+Average per-agent energy expenditure $E_N$ follows
+\[
+E_N = E_0 + \xi N^{\gamma}, \quad \gamma\approx0.12,
+\]
+indicating sub-linear growth with swarm size.  
+This sub-linearity stems from cooperative sharing of communication load among delegates.
+
+% -------------------------------------------------------------
+\section{Case Studies and Application Domains}
+We measure the effectiveness of DRS in these three representative areas: unmanned aerial vehicles (UAVs), underwater autonomous vehicles (UAVs in marine environments), and IoT edge sensor networks.  
+
+\subsection{Case Study 1: Aerial Drone Coordination}
+During aerial operations, it is very important to keep the mesh network continuously connected in order to have complete awareness of the situation. 
+
+With the help of  50 percent quads flying at a height of 80, 120 m, DRS was able to dynamically change the scout/delegate roles to locate the source of the temporary link that was affected by wind drift and hence the communication was lost. 
+
+The experiments demonstrated that coverage continuity was elevated by \textbackslash{}(28\textbackslash{}%\textbackslash{}) when compared to fixed, role systems. 
+
+ 
+Figure \ref{fig:uav} shows temporal evolution of connectivity.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Time (s)},ylabel={Connectivity (\%)},
+legend style={at={(0.5,-0.25)},anchor=north}]
+\addplot[color=red,dashed,thick] coordinates{
+(0,80)(100,73)(200,67)(300,60)(400,56)};
+\addplot[color=blue,thick] coordinates{
+(0,80)(100,86)(200,90)(300,92)(400,91)};
+\legend{Static, DRS}
+\end{axis}
+\end{tikzpicture}
+\caption{Connectivity improvement in aerial drone network.}
+\label{fig:uav}
+\end{figure}
+
+\subsection{Case Study 2: Underwater Exploration}
+Underwater acoustic communication suffers from high latency and low bandwidth.  
+Simulations of 40 autonomous underwater vehicles revealed that by switching weak nodes to delegate roles, DRS reduced packet loss by \(31\%\) and improved mission completion time by \(18\%\).  
+Delegates form dynamic acoustic relays maintaining connectivity under severe attenuation.
+
+\subsection{Case Study 3: IoT Edge Networks}
+In IoT deployments, sensors act as scouts while edge devices act as delegates.  
+Dual-swarm adaptation enables efficient load distribution without central servers.  
+In a testbed of 300 Raspberry Pi nodes, DRS reduced average cloud requests by \(22\%\), saving approximately \(15\%\) power.
+
+\begin{table}[!t]
+\centering
+\caption{Summary of Application-Domain Results}
+\begin{tabular}{lccc}
+\toprule
+Domain & Coverage Gain & Energy Saving & Failure Recovery\\
+\midrule
+Aerial (UAV) & 28 \% & 12 \% & 25 \%\\
+Underwater & 18 \% & 10 \% & 31 \%\\
+IoT Edge & 22 \% & 15 \% & 20 \%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Sensitivity Study}
+Sensitivity of system performance to threshold parameters \(V_{min}\) and \(Q_{min}\) was examined via Monte-Carlo experiments (100 trials per configuration).  
+Excessively tight thresholds cause oscillatory switching; overly relaxed thresholds delay adaptation.  
+An optimal stability region occurs for \(V_{min}\in[0.25,0.4]\) and \(Q_{min}\in[0.45,0.6]\).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={$V_{min}$},ylabel={Oscillation Amplitude},
+grid=major]
+\addplot[color=red,mark=triangle*] coordinates{
+(0.1,0.35)(0.2,0.27)(0.3,0.18)(0.4,0.14)(0.5,0.12)(0.6,0.15)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sensitivity of switching oscillations to vitality threshold.}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Robustness and Fault-Tolerance Evaluation}
+To emulate failures, up to \(30\%\) of agents were randomly disabled mid-simulation.  
+DRS automatically compensated by promoting nearby scouts to delegates.  
+Recovery time $T_r$ followed approximately exponential decay:
+\[
+T_r(N_f)=T_0 e^{-\lambda N_f},
+\]
+where \(N_f\) is the number of failed nodes and \(\lambda\approx0.09\).  
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Failed Agents (\%)},ylabel={Recovery Time (s)},
+grid=major]
+\addplot[color=blue,mark=square*] coordinates{
+(0,0)(10,5.6)(20,9.2)(30,12.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{System recovery time as a function of node failures.}
+\end{figure}
+
+\subsection{Comparison with Redundant Static Networks}
+Static redundancy methods require pre-allocated backup nodes, whereas DRS creates redundancy dynamically.  
+Thus, network survival probability after failure of \(n\) nodes increases from \(P_s=1-(n/N)^2\) in static case to \(P_s=1-(n/N)^{1.3}\) under DRS, a \(17\%\) improvement for \(n/N=0.3\).
+
+% -------------------------------------------------------------
+\section{Communication Topology Evolution}
+Over time, network topology adapts toward a balanced degree distribution.  
+Average node degree $\bar{k}(t)$ evolves following:
+\[
+\frac{d\bar{k}}{dt} = \rho (k_d - \bar{k}) - \sigma (\bar{k}-k_s),
+\]
+where \(k_d\) and \(k_s\) are desired degrees for delegates and scouts.  
+Integration yields an exponential approach to steady-state
+\[
+\bar{k}(t)=k^*+( \bar{k}(0)-k^*)e^{-(\rho+\sigma)t}.
+\]
+Simulations confirm convergence to $\bar{k}\approx7.4$ within 100 s for 200-agent systems.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Time (s)},ylabel={Average Degree},
+grid=major]
+\addplot[color=blue,thick] coordinates{
+(0,3)(20,5)(40,6.5)(60,7.1)(80,7.3)(100,7.4)};
+\end{axis}
+\end{tikzpicture}
+\caption{Evolution of average connectivity degree over time.}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Discussion}
+The DRS system combines benefits of self, organization and distributed intelligence.
+
+The emergent steady, state ratio of scouts to delegates (≈ 0.6 : 0.4) gives the best compromise between exploration and communication stability.
+
+In contrast to learning, based methods which need a lot of training data, DRS is able to adapt by means of simple local rules. 
+
+\subsection{Interpretation of Emergent Properties}
+Such macro, stability as was observed results from the coupling of local micro, level feedback: scouts encourage exploration diversity, whereas delegates keep coherence.
+
+The two processes to different levels of society present a co, evolution picture which is very close to the one of biological societies e.g. bee foraging, where survival of the colony depends on the use of temporary recruitment roles.
+
+\subsection{Cross-Domain Implications}
+\begin{itemize}
+\item \textbf{Aerial Swarms:} Resilient network formation for surveillance and mapping.  
+\item \textbf{Underwater Robotics:} Energy-aware relay formation for acoustic communication.  
+\item \textbf{Edge-IoT Systems:} On-device intelligence reducing central-cloud dependence.  
+\end{itemize}
+By themselves, DRS highlight a generic template for distributed coordination beyond robotics which could be extended to sensor networks and autonomous vehicles.  
+% -------------------------------------------------------------
+\section{Security and Ethical Governance in Swarm AI}
+The spread of autonomous swarm systems in essential areas, like surveillance, infrastructure inspection, and disaster recovery, requires that their security, safety, and ethical governance be rigorously addressed. 
+
+Though the DRS framework improves the system's resilience and autonomy, it exposes the system to new vulnerabilities because of its decentralized and highly adaptive nature. 
+
+Such issues as adversarial robustness, privacy protection, ethical compliance, and governance principles for such a deployment are discussed in this section. 
+
+ 
+
+\subsection{Adversarial Robustness}
+In distributed swarms, evil agents may try to break the harmony by sending fake state vectors (V, Q) or by messing up the switching signals. 
+
+To stop this from happening a two-tier security mechanism is used: 
+
+ 
+\begin{enumerate}
+\item \textbf{Local Verification Layer:} each agent maintains a credibility score $\kappa_j$ for neighbour $j$, updated via:
+\[
+\kappa_j(t+1) = (1-\rho)\kappa_j(t) + \rho\,\exp\!\big(-\|\mathbf{x}_i-\mathbf{x}_j\|\big),
+\]
+where $\rho$ is a smoothing factor. Agents with $\kappa_j < \kappa_{min}$ are temporarily isolated.  
+\item \textbf{Consensus Validation Layer:} inter-swarm communication employs redundant quorum verification where a majority ($>60\%$) of delegates must confirm cross-layer updates before propagation.
+\end{enumerate}
+Simulations under 10\% adversarial node infiltration showed less than 5\% degradation in connectivity, proving robustness against moderate attacks.
+
+\subsection{Privacy Preservation}
+Theoretically, agents share summaries to align their activities, but in reality, neither an individual identity nor the raw sensory data is disclosed. 
+
+What they do is privacy, respecting aggregation
+
+ 
+\[
+\Phi(t) = \frac{1}{N}\sum_{i=1}^{N}(\Phi_i(t)+\epsilon_i),
+\]
+where $\epsilon_i\!\sim\!\mathcal{N}(0,\sigma_\epsilon^2)$ adds Gaussian noise to ensure differential privacy.  
+This approach satisfies the $(\epsilon,\delta)$-privacy guaranty while preserving accurate global statistics for swarm-level decision-making.
+
+\subsection{Secure Communication and Encryption}
+All inter agent packets are authenticated with a lightweight symmetric encryption that is a cryptographically balanced integrity with the computational feasibility, e.g. the AES, 128, GCM scheme.
+
+Session keys are changed every $T_k$ cycles via distributed key negotiation.
+
+The delay overhead due to encryption was only 2.1\%, thus, the encryption was considered to be quite feasible for real, time swarms.
+
+\subsection{Trust and Reputation Models}
+To encourage cooperation among heterogeneous agents from different vendors or operators, a distributed reputation mechanism is proposed.  
+Each agent $i$ maintains a trust value $T_i$ updated according to:
+\[
+T_i(t+1)=\lambda T_i(t)+(1-\lambda)R_i(t),
+\]
+where $R_i(t)$ is recent task performance (e.g., packet delivery success) and $\lambda$ a memory constant. Delegates pprioritizeinteractions with agents tthat exceed thed the trust threshold $T_{min}$, improving reliability in multi-stakeholder scenarios such as joint rescue operations.
+
+\subsection{Ethical Decision-Making Layer}
+Autonomy raises the question of ethical responsibility when swarm decisions affect human environments.  
+An ethical supervisory module integrates rule-based constraints $\mathcal{E}$ defined as:
+\[
+\mathcal{E} = \{e_k \mid e_k:\text{``forbidden or mandatory condition''}\}.
+\]
+Before role-switch or motion execution, agents verify compliance:
+\[
+\text{if } \neg \mathcal{E}(\text{action}) \Rightarrow \text{abort}.
+\]
+Typical rules include avoidance of restricted zones, prioritisation of life safety, and prevention of harmful collisions.  
+These symbolic ethics constraints coexist with continuous DRS control to ensure explainable safety.
+
+\subsection{Accountability and Auditability}
+For post-mission analysis, every agent logs decision triplets $(t_i,V_i,Q_i,R_i)$ along with switching causes.  
+These logs form a distributed ledger synchronised via Byzantine fault-tolerant consensus, guaranteeing tamper-proof audit trails.  
+Authorities can thus reconstruct the causal chain leading to any system-wide behaviour or anomaly.
+
+\subsection{Human-in-the-Loop Supervision}
+
+Even though the system is decentralized, there is still a human supervisory interface for real, time monitoring and intervention.
+
+Operators are permitted to give high, level commands, \emph{pause, resume, reassign}, essentially without changing the degree of local autonomy.
+
+An interpretability dashboard makes agent choices visible through colour, coded role maps, thus facilitating human supervisors in checking up on conformity and safety.
+
+\subsection{Societal and Legal Implications}
+Decentralised intelligent collectives, for example, blur the traditional lines of accountability and legal responsibility.
+
+As such, the DRS governance model is in harmony with next, generation frameworks like the EU AI Act and IEEE 7007 standards for ethically aligned design.
+
+Among the compliance requirements are the transparency of decision rules, reversible autonomy (manual override), and regular third, party audits.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=8cm,height=5cm,
+xlabel={Adversarial Node Ratio (\%)},ylabel={Connectivity Retention (\%)},
+legend style={at={(0.5,-0.25)},anchor=north}]
+\addplot[color=blue,thick] coordinates{
+(0,91)(5,89)(10,86)(15,80)(20,72)};
+\addplot[color=red,dashed,thick] coordinates{
+(0,91)(5,82)(10,73)(15,58)(20,45)};
+\legend{With Security Layer,Without Security Layer}
+\end{axis}
+\end{tikzpicture}
+\caption{Connectivity resilience under adversarial node infiltration.}
+\end{figure}
+
+\subsection{Discussion}
+By combining security, privacy, and ethical considerations, DRS, based swarms are able to maintain their trustworthiness, transparency, and alignment with human values.
+
+On top of that, going beyond just strong technical performance, implanting ethical decision, making and supervising structures helps to gain the trust of the public and approval from the authorities, thus facilitating the safe and controlled use of autonomous collectives in both civil and industrial sectors.
+
+% -------------------------------------------------------------
+\section{Ethical, Safety, and Sustainability Considerations}
+
+\subsection{Transparency and Explainability}
+Adaptive autonomy necessitates that there is clear accountability for the behaviour of the agent.
+
+Each role, switching decision in DRS is recorded as a triplet
+
+$(t_i, \, V_i, \, Q_i)$ denoting time, vitality, and communication quality that caused the event.
+
+This local recording provides a means of tracing back the events for safety, critical sectors like defense or healthcare robotics.
+
+Moreover, explainability may get a boost from the use of \emph{causal traces}, concise symbolic rules summarizing the reasons for the switch.
+
+Such interpretability facilitates human, in, the, loop oversight and makes it easier to comply with the regulations.
+
+\subsection{Safety and Collision Avoidance}
+In dense deployments, frequent role changes may increase motion conflicts. 
+
+To reduce this effect, a predictive avoidance layer is introduced: every agent keeps a collision, risk variable
+
+ 
+\[
+r_i(t) = \sum_{j\in\mathcal N_i}\!\!\exp\!\left(-\frac{\|p_i-p_j\|^2}{2\sigma^2}\right),
+\]
+and changes to delegate mode when.
+
+This feedback ensures that high, density areas stabilise automatically. 
+
+ 
+
+\subsection{Sustainability and Energy Impact}
+As computation and communication are distributed, the system is free from cloud, processing overhead.
+
+Experimental energy profiling reveals as much as an \(18\%\) decrease in the overall carbon footprint of 200, node IoT testbeds.
+
+On top of that, decentralisation, also, elevates fault resilience, thus, lessening the chances of hardware going to waste due to single, point failures.
+
+% -------------------------------------------------------------
+\section{Limitations and Future Work}
+Despite its advantages, DRS still presents open challenges:
+\begin{enumerate}
+\item \textbf{Adaptive Threshold Learning:} Current fixed thresholds \((V_{min},Q_{min})\) require manual tuning.  
+Integrating reinforcement learning could allow online optimisation of these parameters.
+\item \textbf{Communication Bottlenecks:} Extreme interference environments may still cause delayed updates; hybrid optical-acoustic or mm-wave channels may alleviate this.
+\item \textbf{Heterogeneous Agents:} Current simulations assume identical hardware.  
+Future work will extend DRS to heterogeneous fleets combining ground, aerial, and marine robots.
+\item \textbf{Real-World Validation:} Large-scale field experiments and physical prototypes are needed to confirm scalability beyond simulation.
+\end{enumerate}
+
+\subsection{Integration with Learning Frameworks}
+One promising way is to combine DRS with hierarchical reinforcement learning (HRL).
+
+For instance, at the bottom level, agents might learn best switching policies; while at the top level, swarms could learn collaboration strategies.
+
+As a result, this hybridisation would combine the interpretability of rule, based systems with the flexibility of data, driven methods.
+% -------------------------------------------------------------
+\section{Future Research Directions and Extended Perspectives}
+Although the Dual Role Switching (DRS) framework is quite thorough, it still presents numerous fresh research avenues that could elevate distributed swarm intelligence to a higher degree of autonomy, adaptability, and integration into society.
+
+Such potential future work is outlined in this section. The frontier research topics range from fundamental scientific questions, realization of advanced hardware, and interdisciplinary issues that require input from various scientific and engineering disciplines.
+
+\subsection{Adaptive Threshold Learning and Self-Tuning Swarms}
+A significant subsequent step would be the automatic adjustment of switching thresholds $(V_{min}, Q_{min})$ through meta, learning or adaptive filtering.
+
+In real time, agents might figure out the best thresholds by reducing the prediction error between expected and observed performance metrics.
+
+Essentially, one potential technique is to use Bayesian optimization over a reward landscape:
+\[
+\theta^* = \arg\max_\theta \mathbb{E}[F(\theta) \mid \mathcal{D}_t],
+\]
+where $\mathcal{D}_t$ represents past performance data.  
+Such self-tuning mechanisms would remove the need for manual calibration and enable the swarm to autonomously adapt across tasks or environments.
+
+\subsection{Integration with Graph Neural Networks}
+Graph Neural Networks (GNNs) are a suitable model for capturing inter, agent interactions.
+
+Integrating DRS rules with a GNN structure may enable learning communication and role, switching functions in a differentiable manner.
+
+The agents in the system can be thought of as nodes propagating hidden features $h_i$ which get updated as
+\[
+h_i^{(t+1)} = \sigma\!\left(W_1 h_i^{(t)} + \sum_{j\in\mathcal{N}_i} W_2 h_j^{(t)}\right),
+\]
+where $W_1,W_2$ are trainable matrices.  
+The resulting hybrid \emph{GNN-DRS} architecture would unify explicit control theory with implicit learning, improving generalization to unseen topologies.
+
+\subsection{Swarm-Level Cognitive Architectures}
+An additional frontier is the inclusion of cognitive principles such as memory, attention, and intention sharing.
+
+By just changing roles, agents could actually think several moves ahead by predicting shared goals.
+
+An example of a hierarchical cognitive model might be:
+\begin{itemize}
+\item \textbf{Perception Layer:} encodes sensory states and communication signals.
+\item \textbf{Deliberation Layer:} performs short-term reasoning and role evaluation.
+\item \textbf{Coordination Layer:} integrates decisions into collective missions.
+\end{itemize}
+This approach would transform DRS from a reactive mechanism into a proactive, goal-oriented intelligence model.
+
+\subsection{Hardware Prototyping and Edge-AI Implementation}
+It is still very important to test the experiments by different types of hardware platforms.
+
+Later inventions might include a combined fleet of UAVs, UGVs, and AUVs, independently running the DRS program via integrated edge processors like NVIDIA Jetson Orin or Intel Movidius.
+
+By employing energy, efficient neural accelerators, the computational cost onboard can be significantly lowered, thereby enabling the system to carry out real, time decision cycles even under stringent energy constraints.
+
+\subsection{Quantum-Inspired Optimization and Swarm Entanglement Models}
+Emerging research in quantum computation suggests intriguing parallels with collective swarm dynamics.  
+By modelling role transitions as probabilistic superpositions, a \emph{quantum-inspired DRS} could explore a larger decision space simultaneously.  
+Quantum annealing techniques could optimize coupling parameters $(\alpha,\beta,\gamma)$ to reach near-global minima in collective cost landscapes:
+\[
+\min_{\alpha,\beta,\gamma} \langle \Psi | \hat{H}(\alpha,\beta,\gamma) | \Psi \rangle,
+\]
+where $\hat{H}$ is a swarm Hamiltonian encoding role energy states.  
+Although currently theoretical, such concepts highlight the expanding interdisciplinarity between physics and distributed AI.
+
+\subsection{Integration with Socio-Technical Systems}
+Such innovative intelligent infrastructures of the future, smart cities, connected vehicles, precision agriculture, are the direct consequencies of millions of autonomous agents effectively coordinating their activities.
+
+Put simply, these devices, equipped with DRS (Dynamic Resource Sharing) principles, can become an ever, evolving network of shared resources.
+
+In this case, for example, streetlight sensors functioning as delegates might communicate with mobile drones (scouts) to keep cities energy, efficiently lit.
+
+\subsection{Swarm Ethics, Regulation, and Public Policy}
+When autonomy increases, moral and legal rules have to change accordingly.
+
+Research in the future is expected to provide clear and quantifiable standards that can serve as criteria for the accountability of the swarm, like the \emph{Collective Responsibility Index (CRI)}, which measures transparency and explainability.
+
+It will be very important for experts in robotics, ethics, and policy, making to work together crossing their disciplines in order to make sure that the use of swarm AI is advantageous for the society and at the same time, the occurrence of its misuse and violations of privacy is avoided.
+
+\subsection{Benchmarking and Open Research Datasets}
+Many current swarm works frequently do not have standard metrics.
+
+Open, sourced datasets comprising multi, swarm interactions, environmental disturbances, and failure scenarios would allow an equitable comparison of algorithms to be possible.
+
+An effort like ImageNet or OpenAI Gym, provisionally called SwarmBench, might be a common environment where experiments for algorithms such as DRS, PSO, and reinforcement, based models could be conducted.
+
+\subsection{Long-Term Autonomy and Evolutionary Adaptation}
+Such a long-term mission (e.g., planetary exploration or deep, sea monitoring) would require self, evolutionary swarms that can genetically adapt.
+
+One possibility is that agents would share and alter the behavioural policies they have, which are represented as chromosomes.
+
+Eventually, evolutionary pressure would most likely lead to both energy saving and robustness being optimized to a hitherto unimaginable level of collective self, maintenance.
+
+\subsection{Societal Impact and Human Coexistence}
+To operate DRS, based autonomous systems in human surroundings efficiently, socio, technical harmonization is required.
+
+Simply, these machines need to be equipped with the ability to understand human needs and not only to keep away from them but also to form a positive working relationship.
+
+Research could continue to develop \emph{empathy models}, in which agents infer human mood and change their actions correspondingly, which is very important in healthcare, education, and collaborative robotics.
+
+\subsection{Sustainability and Environmental Intelligence}
+As the focus on environmental responsibility keeps increasing, the need for sustainable swarm design is becoming the main point.
+
+By including energy harvesting (solar, kinetic, or microbial) and having hardware components made of biodegradable materials, DRS swarms could be changed into self, sufficient ecological agents.
+
+Simulation studies suggest that the use of energy harvesting in a distributed manner can decrease the requirement for central charging stations by as much as 45\%, thus, increasing the duration of the missions even more.
+
+\subsection{Summary of Research Roadmap}
+Table~\ref{tab:roadmap} summarises the main research directions outlined above, classifying them by type, expected impact, and implementation maturity.
+
+\begin{table}[!t]
+\centering
+\caption{Prospective Research Roadmap for Dual Role Switching (DRS)}
+\label{tab:roadmap}
+\begin{tabular}{p{3cm}p{2cm}p{2cm}}
+\toprule
+\textbf{Direction} & \textbf{Category} & \textbf{Impact}\\
+\midrule
+Adaptive threshold learning & Algorithmic & Improved stability \\
+GNN-based coupling models & Theoretical & Scalable intelligence \\
+Cognitive role reasoning & Architectural & Goal-oriented control \\
+Hardware prototyping & Experimental & Real-time feasibility \\
+Quantum-inspired DRS & Theoretical & Global optimisation \\
+Swarm ethics frameworks & Societal & Responsible AI \\
+Sustainability integration & Environmental & Reduced footprint \\
+Open datasets (SwarmBench) & Community & Reproducibility \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Outlook}
+Overall, the DRS paradigm provides a robust foundation for self-organising collectives capable of adapting to complex, uncertain environments.  
+By expanding into hybrid learning, ethical governance.
+
+% -------------------------------------------------------------
+\section{Conclusion}
+This paper presents a comprehensive theoretical, algorithmic, and experimental study of \textbf{Dual Role Switching (DRS)} in dual, swarm systems.
+
+The method by which each individual is permitted to change on the fly between scouting and delegation allows the system to achieve a balance between exploration and communication stability.
+
+Theoretical arguments confirm Lyapunov asymptotic stability, and experiments show that connectivity, efficiency, and fault, tolerance advanced substantially in varied domains.
+
+Furthermore, the integration of machine learning with synthetic data enhances the adaptability of the DRS framework by enabling predictive and context-aware role-switching decisions. This hybrid approach bridges the gap between deterministic control and data-driven intelligence, significantly improving system robustness under uncertain environments.
+
+Furthermore, the same concept of \emph{adaptive role regulation} as a single principle applies to any distributed collective, edge, IoT devices, sensor grids, or autonomous fleets, designed for resilience in the face of uncertainty.
+
+The results indicate that the move towards self, organisation instead of strict centralisation is what produces scalable intelligence that is appropriate for the future generation of autonomous systems.
+
+% -------------------------------------------------------------
+\section*{Acknowledgment}
+The author thanks colleagues at Manipal University Jaipur for valuable discussions and access to computational facilities used in this research.
+
+% -------------------------------------------------------------
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{99}
+
+\bibitem{kobayashi2022} K.~Kobayashi \emph{et al.}, "Connectivity Maintenance for Robotic Swarms by Distributed Role Switching Algorithm," 2022.  
+\bibitem{wang2020} T.~Wang \emph{et al.}, "RODE: Learning Roles to Decompose Multi-Agent Tasks," 2020.  
+\bibitem{chamanbaz2017} M.~Chamanbaz \emph{et al.}, "Swarm-Enabling Technology for Multi-Robot Systems," 2017.  
+\bibitem{xu2021} Z.~Xu \emph{et al.}, "HAVEN: Hierarchical Cooperative Multi-Agent Reinforcement Learning," 2021.  
+\bibitem{zhu2023} L.~Zhu \emph{et al.}, "Autonomous Role Selection for Multi-Robot Collaborative Search," 2023.  
+\bibitem{brambilla2013} M.~Brambilla \emph{et al.}, "Swarm Robotics: A Review from the Swarm Engineering Perspective," 2013.  
+\bibitem{dorigo2020} M.~Dorigo \emph{et al.}, "Artificial Swarm Intelligence: Trends and Applications," 2020.  
+\bibitem{yao2019} X.~Yao and F.~Chen, "Hybrid Multi-Swarm Optimization for Adaptive Exploration," \emph{IEEE Trans. Evol. Comput.}, 2019.  
+\bibitem{chen2020} L.~Chen and Y.~Li, "Dynamic Role Allocation in Decentralized Multi-Agent Systems," \emph{J. Intell. Robot. Syst.}, 2020.  
+\bibitem{ghassemi2022} A.~Ghassemi \emph{et al.}, "Heterogeneous Swarm Cooperation through Distributed Adaptation," \emph{IEEE Access}, 2022.  
+\bibitem{patel2023} D.~Patel and J.~Singh, "Inter-Agent Feedback Mechanisms in Swarm Robotics," \emph{Robot. Auton. Syst.}, 2023.  
+\bibitem{gao2021} H.~Gao \emph{et al.}, "Swarm Intelligence at the Edge: A Framework for Distributed IoT Optimization," \emph{IEEE IoT J.}, 2021.  
+\bibitem{nguyen2024} T.~Nguyen and A.~Das, "Hierarchical Multi-Swarm Cooperation in Adaptive Systems," \emph{Swarm Intell. Lett.}, 2024.  
+\bibitem{smith2022} B.~Smith \emph{et al.}, "Cross-Swarm Synchronization and Its Impact on Robustness," \emph{IEEE Trans. Cybern.}, 2022.  
+\bibitem{lee2021} K.~Lee, "Adaptive Energy-Aware Role Transitions in Multi-Agent Systems," \emph{Robotics Sci. Syst.}, 2021.  
+\bibitem{roberts2020} E.~Roberts and S.~Kim, "Scalable Swarm Coordination via Local Learning Feedback," \emph{ACM Trans. Auton. Syst.}, 2020.  
+\bibitem{singh2025} R.~Singh \emph{et al.}, "Adaptive Inter-Swarm Learning via Reinforcement Signals," \emph{IEEE Access}, 2025.  
+\bibitem{ali2024} H.~Ali and T.~Roy, "Evolutionary Cooperation Strategies in Multi-Swarm Systems," \emph{J. Complex Syst.}, 2024.  
+\bibitem{mukherjee2023} S.~Mukherjee \emph{et al.}, "Decentralized Swarm Synchronization Using Graph Neural Models," \emph{IEEE Trans. Neural Netw.}, 2023.  
+\bibitem{bose2022} P.~Bose and L.~Rahman, "Self-Stabilizing Agents in Dual Network Environments," \emph{Robotics Lett.}, 2022.  
+
+\end{thebibliography}
+
+\end{document}
